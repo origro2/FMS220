@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#121314">
+<title>FMS CDU trainer</title>
+<meta name="claude:search" content="A practice emulator of an aircraft Flight Management System control display unit (FMS CDU). Tap the line select keys and keyboard to build routes, use LEGS, RTE, PROG, HOLD, DIRECT TO, OFFSET and SAR pages, then fly a simulated aircraft along the route on a moving map. Dark cockpit look with a green and white monospace screen, like a flight simulator FMC trainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Heebo:wght@400;600;700&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand"><b>FMS</b><span id="unitLbl">CDU 2</span></div>
+    <nav id="tabs">
+      <button data-tab="cdu" class="on">CDU</button>
+      <button data-tab="navd">NAVD</button>
+      <button data-tab="sim">סימולציה</button>
+    </nav>
+    <div id="stat"></div>
+  </header>
+
+  <main id="main">
+    <section id="cdu" class="panel on">
+      <div id="bezel">
+        <div id="ann"></div>
+        <div id="scrWrap">
+          <div class="lsks" id="lskL"></div>
+          <div id="screen"><div id="scrIn"></div></div>
+          <div class="lsks" id="lskR"></div>
+        </div>
+        <div id="keys"></div>
+      </div>
+      <p class="note">נתוני אימון בדויים · לא לשימוש מבצעי</p>
+    </section>
+
+    <section id="navd" class="panel">
+      <div class="mapbox">
+        <canvas id="map"></canvas>
+        <div class="mapbtns">
+          <button id="rngDn">−</button><span id="rngLbl">20</span><button id="rngUp">+</button>
+          <button id="orient">TRK UP</button>
+        </div>
+      </div>
+      <div id="quick"></div>
+    </section>
+
+    <section id="sim" class="panel" dir="rtl"></section>
+  </main>
+</div>
+<script src="js/geo.js"></script>
+<script src="js/db.js"></script>
+<script src="js/core.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/routes.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/map.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
