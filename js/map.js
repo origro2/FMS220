@@ -44,7 +44,7 @@ function drawMap() {
     else { x.rect(px - 3, py - 3, 6, 6); }
     x.stroke(); x.fillText(n.p.id, px + 8, py + 10);
   });
-  if (d.user.bull && S.efis['BULLS EYE']) { const [px, py] = P(d.user.bull); x.strokeStyle = '#ffe14a'; for (const r of [4, 8]) { x.beginPath(); x.arc(px, py, r, 0, 7); x.stroke(); } x.fillStyle = '#ffe14a'; x.fillText('BE', px + 10, py - 6); }
+  if (d.user.bull && S.efis['BULLS EYE']) { const [px, py] = P(d.user.bull); x.strokeStyle = '#38f25a'; for (const r of [4, 8]) { x.beginPath(); x.arc(px, py, r, 0, 7); x.stroke(); } x.fillStyle = '#38f25a'; x.fillText('BE', px + 10, py - 6); }
 
   const wpt = (p, clr, lbl) => {
     const [px, py] = P(p); x.strokeStyle = clr; x.fillStyle = clr; x.beginPath();
@@ -74,16 +74,17 @@ function drawMap() {
     for (let i = st; i < r.legs.length; i++) { const l = r.legs[i]; if (!l.disco) wpt(l, i === r.act && actClr ? actClr : clr, l.id + (l.ovf ? ' O' : '')); }
   };
   // inactive route, then pending MOD, then active
-  drawRoute(d.routes[1 - d.act], '#5aa0ff', [7, 6]);
-  if (u.cdu.mod) drawRoute(u.cdu.mod, '#f2f2ee', [5, 5]);
+  if (S.efis['INACT RTE'] !== false) drawRoute(u.cdu.inact ? u.cdu.inact.rt : d.routes[1 - d.act], '#4fe3ff', [7, 6]); // inactive monochrome cyan
+  if (u.cdu.mod && S.efis['MOD RTE'] !== false) drawRoute(u.cdu.mod, '#f2f2ee', [5, 5]);
   drawRoute(rt, '#f2f2ee', null, '#ff4bf0');
   // SAR points
   const sr = rt.sarRun || rt.sarResume;
   if (sr) {
     x.strokeStyle = '#4fe3ff'; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(...P(sr.fix)); sr.pts.forEach(p => x.lineTo(...P(p))); x.stroke(); x.setLineDash([]);
-    sr.pts.forEach((p, i) => { const [px, py] = P(p); x.fillStyle = i === sr.i ? '#ff4bf0' : '#4fe3ff'; x.beginPath(); x.arc(px, py, 3, 0, 7); x.fill(); x.fillText(p.id, px + 5, py - 5); });
+    sr.pts.forEach((p, i) => { const [px, py] = P(p); x.fillStyle = i === sr.i ? '#ff4bf0' : '#4fe3ff'; x.beginPath(); x.arc(px, py, 3, 0, 7); x.fill(); if (i === sr.i || i % 10 === 9) x.fillText(p.id, px + 5, py - 5); });
   }
-  if (S.carp && S.carp.active && S.carp.tgt) { const [px, py] = P(S.carp.tgt); x.strokeStyle = '#ffb21e'; x.strokeRect(px - 6, py - 6, 12, 12); x.fillStyle = '#ffb21e'; x.fillText('CARP', px + 9, py + 12); }
+  const carpL = carpLegOf(rt);
+  if (carpL) { const [px, py] = P(carpL); x.strokeStyle = '#ffb21e'; x.strokeRect(px - 6, py - 6, 12, 12); x.fillStyle = '#ffb21e'; x.fillText('CARP', px + 9, py + 12); }
 
   // aircraft symbol
   x.save(); x.translate(cx, cy); x.rotate(MAP.trkUp ? 0 : ac.trk * D2R);
@@ -110,9 +111,9 @@ function drawMap() {
   } else if (rt.legs.length) { x.fillStyle = '#ffb21e'; x.fillText(rt.act >= rt.legs.length ? 'END OF ROUTE' : 'DISCONTINUITY', W - 8, 8); }
   let fy = 62;
   if (rt.offset) { x.fillStyle = '#ff4bf0'; x.fillText('OFF SET ' + (rt.offset < 0 ? 'L' : 'R') + Math.abs(rt.offset).toFixed(1), W - 8, fy); fy += 18; }
-  if (rt.holdRun) { x.fillStyle = '#4fe3ff'; x.fillText('HOLD ' + (rt.holdRun.exit ? 'EXIT' : 'ACTIVE'), W - 8, fy); fy += 18; }
+  if (rt.holdRun) { x.fillStyle = '#4fe3ff'; x.fillText('HOLD ' + (rt.holdRun.exit ? 'EXIT ARMED' : 'IN PROGRESS'), W - 8, fy); fy += 18; }
   if (rt.sarRun) { x.fillStyle = '#4fe3ff'; x.fillText('SAR ' + pad(rt.sarRun.i + 1, 2), W - 8, fy); fy += 18; }
-  if (S.setup.mag === 'TRU') { x.fillStyle = '#4fe3ff'; x.fillText('TRU', W - 8, fy); fy += 18; }
+  if (S.setup.mag === 'TRUE') { x.fillStyle = '#4fe3ff'; x.fillText('TRUE', W - 8, fy); fy += 18; }
   if (S.gpsFail) { x.fillStyle = '#ffb21e'; x.fillText('DR', W - 8, fy); }
   if (rt._nav && !ac.onGnd) { x.textAlign = 'right'; x.fillStyle = '#f2f2ee'; x.fillText('XTK ' + Math.abs(rt._nav.xtk).toFixed(2) + (rt._nav.xtk < 0 ? 'L' : 'R'), W - 8, H - 22); }
   if (ac.onGnd) { x.textAlign = 'right'; x.fillStyle = '#ffb21e'; x.fillText('ON GROUND', W - 8, H - 22); }

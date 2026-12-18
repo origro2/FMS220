@@ -1,6 +1,6 @@
 // TRAINING DATABASE — invented sample data for practice only. Not for navigation.
 const NAVDB = {
-  name: 'TRN2612', eff: '10DEC-07JAN/27', second: 'TRN2611  12NOV-09DEC/26',
+  name: 'TRN2612', eff: 'DEC10/26', secondName: 'TRN2611', secondDate: 'NOV12/26',
   airports: [
     ['LLBG', 32.0114, 34.8867, 135, 'BEN GURION'], ['LLOV', 29.9403, 34.9358, 1492, 'OVDA'],
     ['LLHA', 32.8094, 35.0431, 28, 'HAIFA'], ['LLER', 29.7237, 35.0114, 288, 'RAMON INTL'],
@@ -14,7 +14,7 @@ const NAVDB = {
     ['BGN', 32.005, 34.877, '113.50'], ['HFA', 32.802, 35.035, '115.00'], ['OVD', 29.952, 34.944, '112.30'],
     ['NVT', 31.214, 35.030, '114.70'], ['MZD', 31.330, 35.402, '116.90'], ['LCA', 34.880, 33.620, '112.80'],
     ['ELT', 29.570, 34.960, '117.55'], ['RMN', 30.770, 34.680, '108.80'],
-  ].map(([id, lat, lon, freq]) => ({ id, lat, lon, freq, kind: 'VORDME', db: 'NAV', region: 'LL' })),
+  ].map(([id, lat, lon, freq]) => ({ id, lat, lon, freq, kind: 'VORDME', db: 'NAV', region: 'LL', cls: 'C/H' })),
   ndb: [
     ['NV', 31.226, 34.998, '345'], ['RM', 30.784, 34.660, '285'], ['BS', 31.293, 34.716, '402'],
     ['HZ', 31.770, 34.735, '366'], ['EK', 31.846, 34.830, '311'],
@@ -30,18 +30,38 @@ const NAVDB = {
     T35: ['HFA', 'KINER', 'GOLAN'],
     G12: ['BGN', 'LCA01', 'LCA'],
   },
+  // Procedures: leg tuple [id, altDb, spdDb, role, legType]. Conditional
+  // waypoints '(1500)'/'(INTC)' exist only via procedure selection (book A-285).
   procs: {
-    LLNV: { sid: { NV1A: [['KSEFA', '3000A'], ['NVS02', '6000A']], NV2W: [['WIL', '4000A'], ['NEGEV', '6000A']] },
-            star: { NV1E: [['NVS02', '8000B'], ['KSEFA', '4000A']], NV2S: [['ROHAM', '7000B'], ['NVA01', '4000']] } },
-    LLOV: { sid: { OV1N: [['OVA01', '3500A'], ['PARAN', '6000A']] }, star: { OV1P: [['PARAN', '9000B'], ['OVA01', '5000']] } },
-    LLBG: { sid: { BG1S: [['BGA01', '4000A'], ['SOREK', '8000A']] }, star: { BG1S: [['GAZIT', '9000B'], ['BGA01', '5000']], BG2N: [['BGD01', '6000B']] } },
-    LLHA: { sid: { HA1W: [['HAA01', '3000A']] }, star: { HA1A: [['ATLIT', '5000B'], ['HAA01', '3000']] } },
-    LCLK: { sid: { LC1E: [['LCA01', '5000A']] }, star: { LC1W: [['LCA01', '8000B']] } },
+    LLNV: { runways: ['08L', '08R', '26L', '26R'],
+      sid: { NV1A: { rwys: ['08L', '08R'], legs: [['(1500)', '1500A'], ['KSEFA', '3000A', 250], ['NVS02', '6000A']], trans: { DIMON: [['DIMON', '8000A']] } },
+             NV2W: { rwys: ['26L', '26R'], legs: [['WIL', '4000A'], ['NEGEV', '6000A']], trans: { ROHAM: [['ROHAM', '9000A']] } } },
+      star: { NV1E: { legs: [['NVS02', '8000B'], ['KSEFA', '4000A', 210]], trans: { ZOFAR: [['ZOFAR', '10000B']] } },
+              NV2S: { legs: [['ROHAM', '7000B'], ['NVA01', '4000']] } },
+      app: { ILS08L: { rwys: ['08L'], minima: 1530, legs: [['NVA02', '3000A', 180], ['NVA01', '2500', 160, 'FAF'], ['LLNV', '1330', null, 'MAP']],
+                       trans: { KSEFA: [['KSEFA', '4000A']] }, missed: [['(INTC)', '3000A', null, null, 'HDG'], ['NVS01', '6000A', null, null, 'FR']] },
+             RNAV26R: { rwys: ['26R'], minima: 1700, legs: [['NVS01', '3500A', 180], ['KSEFA', '2800', 160, 'FAF'], ['LLNV', '1330', null, 'MAP']] } } },
+    LLOV: { runways: ['02', '20'],
+      sid: { OV1N: { rwys: ['02'], legs: [['OVA01', '3500A'], ['PARAN', '6000A']] } },
+      star: { OV1P: { legs: [['PARAN', '9000B'], ['OVA01', '5000', 210]] } },
+      app: { ILS20: { rwys: ['20'], minima: 1750, legs: [['OVA01', '4000A', 180], ['LLOV', '1492', null, 'MAP']] } } },
+    LLBG: { runways: ['08', '12', '21', '26', '30'],
+      sid: { BG1S: { rwys: ['26', '30'], legs: [['BGA01', '4000A', 250], ['SOREK', '8000A']] } },
+      star: { BG1S: { legs: [['GAZIT', '9000B'], ['BGA01', '5000', 210]] }, BG2N: { legs: [['BGD01', '6000B']] } },
+      app: { ILS30: { rwys: ['30'], minima: 335, legs: [['BGA01', '3000A', 180, 'FAF'], ['LLBG', '135', null, 'MAP']] } } },
+    LLHA: { runways: ['16', '34'],
+      sid: { HA1W: { rwys: ['34'], legs: [['HAA01', '3000A']] } },
+      star: { HA1A: { legs: [['ATLIT', '5000B'], ['HAA01', '3000']] } },
+      app: { RNAV34: { rwys: ['34'], minima: 600, legs: [['HAA01', '2000A', 160, 'FAF'], ['LLHA', '28', null, 'MAP']] } } },
+    LCLK: { runways: ['04', '22'],
+      sid: { LC1E: { rwys: ['04'], legs: [['LCA01', '5000A']] } },
+      star: { LC1W: { legs: [['LCA01', '8000B']] } },
+      app: { ILS22: { rwys: ['22'], minima: 208, legs: [['LCA01', '3000A', 180, 'FAF'], ['LCLK', '8', null, 'MAP']] } } },
   },
 };
 
 const DEFAULT_CUSTOM = () => ({
-  date: '08DEC26', name: 'TRN-SQN',
+  date: 'DEC08/26', name: 'TRN-SQN',
   wpts: [
     ['WIL', 31.050, 34.850], ['ARADI', 31.260, 35.210], ['DIMON', 31.070, 35.030], ['YERUH', 30.990, 34.930],
     ['MITZP', 30.610, 34.800], ['ZOFAR', 30.550, 35.180], ['PARAN', 30.330, 35.150], ['SHIZF', 30.700, 35.000],
@@ -65,7 +85,7 @@ const DEFAULT_CUSTOM = () => ({
 });
 
 const DEFAULT_USER = () => ({
-  date: '08DEC26',
+  date: 'DEC08/26', name: 'TRN-USER',
   wpts: [
     { id: 'LZ2', lat: 30.800, lon: 34.900, kind: 'WPT', db: 'USER', type: 'FIXED' },
     { id: 'ZOFAR', lat: 31.000, lon: 35.300, kind: 'WPT', db: 'USER', type: 'FIXED' },

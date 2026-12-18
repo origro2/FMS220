@@ -52,13 +52,16 @@ function fmtLon(lon) {
 }
 function fmtPos(p) { return fmtLat(p.lat) + ' ' + fmtLon(p.lon); }
 
-// Coordinate entry: N3120.2/E03520.3 or N3120.2E03520.3 (max 2 decimals)
+// Coordinate entry (book 5-10): degrees with optional minutes to 0.01',
+// e.g. N3120.2/E03520.3, N3120.2E03520.3, N60W146, N3120/E035, N31/E03520.5
 function parseLatLon(s) {
-  const m = /^([NS])(\d{2})(\d{2}(?:\.\d{1,2})?)\/?([EW])(\d{3})(\d{2}(?:\.\d{1,2})?)$/.exec(s);
+  const m = /^([NS])(\d{2})(\d{2}(?:\.\d{1,2})?)?\/?([EW])(\d{3})(\d{2}(?:\.\d{1,2})?)?$/.exec(s);
   if (!m) return null;
-  const lat = (+m[2] + +m[3] / 60) * (m[1] === 'S' ? -1 : 1);
-  const lon = (+m[5] + +m[6] / 60) * (m[4] === 'W' ? -1 : 1);
-  if (+m[3] >= 60 || +m[6] >= 60 || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  const latM = m[3] ? +m[3] : 0, lonM = m[6] ? +m[6] : 0;
+  if (latM >= 60 || lonM >= 60) return null;
+  const lat = (+m[2] + latM / 60) * (m[1] === 'S' ? -1 : 1);
+  const lon = (+m[5] + lonM / 60) * (m[4] === 'W' ? -1 : 1);
+  if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
   return { lat, lon };
 }
 
@@ -89,12 +92,17 @@ function fmtUTM(p) {
 }
 
 // time helpers: t is ms since epoch (UTC)
-function fmtZ(t) { // 1917.2z
+function fmtZ(t) { // 1757:04z (book UTC format)
   const d = new Date(t);
-  const m = d.getUTCMinutes() + d.getUTCSeconds() / 60;
-  let mm = m.toFixed(1); let hh = d.getUTCHours();
-  if (mm === '60.0') { mm = '0.0'; hh = (hh + 1) % 24; }
-  return pad(hh, 2) + pad(mm, 4) + 'z';
+  return pad(d.getUTCHours(), 2) + pad(d.getUTCMinutes(), 2) + ':' + pad(d.getUTCSeconds(), 2) + 'z';
+}
+function fmtClock(sec) { // HHMM:SS from seconds of day
+  sec = ((Math.round(sec) % 86400) + 86400) % 86400;
+  return pad(Math.floor(sec / 3600), 2) + pad(Math.floor(sec / 60) % 60, 2) + ':' + pad(sec % 60, 2);
+}
+function fmtDur(sec) { // H+MM:SS (INFLIGHT / endurance)
+  sec = Math.max(0, Math.round(sec));
+  return Math.floor(sec / 3600) + '+' + pad(Math.floor(sec / 60) % 60, 2) + ':' + pad(sec % 60, 2);
 }
 function fmtHMS(sec) {
   sec = Math.max(0, Math.round(sec));
@@ -102,7 +110,7 @@ function fmtHMS(sec) {
 }
 function fmtDate(t) {
   const d = new Date(t), M = 'JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC';
-  return pad(d.getUTCDate(), 2) + M.substr(d.getUTCMonth() * 3, 3) + pad(d.getUTCFullYear() % 100, 2);
+  return M.substr(d.getUTCMonth() * 3, 3) + pad(d.getUTCDate(), 2) + '/' + pad(d.getUTCFullYear() % 100, 2); // OCT20/04
 }
 function fmtDist(d) {
   if (d >= 999.5) return Math.round(d) + '';
